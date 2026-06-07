@@ -3,15 +3,19 @@ package net.fivew14.xaerosync.networking.packets;
 import net.fivew14.xaerosync.XaeroSync;
 import net.fivew14.xaerosync.client.sync.ClientSyncManager;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.network.NetworkEvent;
-
-import java.util.function.Supplier;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
  * Server -> Client: Response to a chunk upload attempt.
  * Tells the client whether the upload was accepted or rejected.
  */
-public class S2CUploadResultPacket {
+public class S2CUploadResultPacket implements CustomPacketPayload {
+    public static final Type<S2CUploadResultPacket> TYPE = new Type<>(XaeroSync.id("upload_result"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, S2CUploadResultPacket> STREAM_CODEC =
+            CustomPacketPayload.codec(S2CUploadResultPacket::encode, S2CUploadResultPacket::decode);
 
     public enum Result {
         /**
@@ -88,8 +92,13 @@ public class S2CUploadResultPacket {
         );
     }
 
-    public static void handle(S2CUploadResultPacket packet, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> {
+    @Override
+    public Type<? extends CustomPacketPayload> type() {
+        return TYPE;
+    }
+
+    public static void handle(S2CUploadResultPacket packet, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
             ClientSyncManager manager = ClientSyncManager.getInstance();
             if (manager != null) {
                 manager.handleUploadResult(packet);
@@ -97,7 +106,6 @@ public class S2CUploadResultPacket {
                 XaeroSync.LOGGER.warn("ClientSyncManager not initialized, ignoring upload result packet");
             }
         });
-        ctx.get().setPacketHandled(true);
     }
 
     // Getters

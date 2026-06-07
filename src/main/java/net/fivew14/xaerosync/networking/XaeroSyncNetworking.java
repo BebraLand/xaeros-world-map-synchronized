@@ -1,71 +1,37 @@
 package net.fivew14.xaerosync.networking;
 
-import net.fivew14.xaerosync.XaeroSync;
 import net.fivew14.xaerosync.networking.packets.*;
-import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.NetworkRegistry;
-import net.minecraftforge.network.simple.SimpleChannel;
-
-import java.util.Optional;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 public class XaeroSyncNetworking {
     public static final String PROTOCOL = "1";
 
-    public static final SimpleChannel CHANNEL = NetworkRegistry
-            .newSimpleChannel(XaeroSync.id("network"), () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
-
     public static void init() {
-        int idx = 0;
+        // Kept for common setup symmetry; payloads are registered on the mod event bus.
+    }
 
-        // Server -> Client packets
-        CHANNEL.registerMessage(idx++,
-                S2CSyncConfigPacket.class,
-                S2CSyncConfigPacket::encode,
-                S2CSyncConfigPacket::decode,
-                S2CSyncConfigPacket::handle,
-                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+    public static void registerPayloads(RegisterPayloadHandlersEvent event) {
+        PayloadRegistrar registrar = event.registrar(PROTOCOL);
 
-        CHANNEL.registerMessage(idx++,
-                S2CRegistryChunkPacket.class,
-                S2CRegistryChunkPacket::encode,
-                S2CRegistryChunkPacket::decode,
-                S2CRegistryChunkPacket::handle,
-                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        registrar.playToClient(S2CSyncConfigPacket.TYPE, S2CSyncConfigPacket.STREAM_CODEC, S2CSyncConfigPacket::handle);
+        registrar.playToClient(S2CRegistryChunkPacket.TYPE, S2CRegistryChunkPacket.STREAM_CODEC, S2CRegistryChunkPacket::handle);
+        registrar.playToClient(S2CRegistryUpdatePacket.TYPE, S2CRegistryUpdatePacket.STREAM_CODEC, S2CRegistryUpdatePacket::handle);
+        registrar.playToClient(S2CChunkDataPacket.TYPE, S2CChunkDataPacket.STREAM_CODEC, S2CChunkDataPacket::handle);
+        registrar.playToClient(S2CUploadResultPacket.TYPE, S2CUploadResultPacket.STREAM_CODEC, S2CUploadResultPacket::handle);
 
-        CHANNEL.registerMessage(idx++,
-                S2CRegistryUpdatePacket.class,
-                S2CRegistryUpdatePacket::encode,
-                S2CRegistryUpdatePacket::decode,
-                S2CRegistryUpdatePacket::handle,
-                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        registrar.playToServer(C2SRequestChunksPacket.TYPE, C2SRequestChunksPacket.STREAM_CODEC, C2SRequestChunksPacket::handle);
+        registrar.playToServer(C2SUploadChunkPacket.TYPE, C2SUploadChunkPacket.STREAM_CODEC, C2SUploadChunkPacket::handle);
+    }
 
-        CHANNEL.registerMessage(idx++,
-                S2CChunkDataPacket.class,
-                S2CChunkDataPacket::encode,
-                S2CChunkDataPacket::decode,
-                S2CChunkDataPacket::handle,
-                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+    public static void sendToPlayer(ServerPlayer player, CustomPacketPayload payload) {
+        PacketDistributor.sendToPlayer(player, payload);
+    }
 
-        CHANNEL.registerMessage(idx++,
-                S2CUploadResultPacket.class,
-                S2CUploadResultPacket::encode,
-                S2CUploadResultPacket::decode,
-                S2CUploadResultPacket::handle,
-                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
-
-        // Client -> Server packets
-        CHANNEL.registerMessage(idx++,
-                C2SRequestChunksPacket.class,
-                C2SRequestChunksPacket::encode,
-                C2SRequestChunksPacket::decode,
-                C2SRequestChunksPacket::handle,
-                Optional.of(NetworkDirection.PLAY_TO_SERVER));
-
-        CHANNEL.registerMessage(idx++,
-                C2SUploadChunkPacket.class,
-                C2SUploadChunkPacket::encode,
-                C2SUploadChunkPacket::decode,
-                C2SUploadChunkPacket::handle,
-                Optional.of(NetworkDirection.PLAY_TO_SERVER));
+    public static void sendToServer(CustomPacketPayload payload) {
+        PacketDistributor.sendToServer(payload);
     }
 }

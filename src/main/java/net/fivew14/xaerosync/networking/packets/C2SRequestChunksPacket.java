@@ -1,18 +1,24 @@
 package net.fivew14.xaerosync.networking.packets;
 
+import net.fivew14.xaerosync.XaeroSync;
 import net.fivew14.xaerosync.server.XaeroSyncServer;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.network.NetworkEvent;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Supplier;
 
 /**
  * Client -> Server: Requests specific chunks from the server.
  * Client sends this after receiving registry data and determining which chunks it needs.
  */
-public class C2SRequestChunksPacket {
+public class C2SRequestChunksPacket implements CustomPacketPayload {
+    public static final Type<C2SRequestChunksPacket> TYPE = new Type<>(XaeroSync.id("request_chunks"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, C2SRequestChunksPacket> STREAM_CODEC =
+            CustomPacketPayload.codec(C2SRequestChunksPacket::encode, C2SRequestChunksPacket::decode);
 
     /**
      * A single chunk request.
@@ -55,11 +61,13 @@ public class C2SRequestChunksPacket {
         return new C2SRequestChunksPacket(requests);
     }
 
-    public static void handle(C2SRequestChunksPacket packet, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> {
-            XaeroSyncServer.handleChunkRequest(packet, ctx.get());
-        });
-        ctx.get().setPacketHandled(true);
+    @Override
+    public Type<? extends CustomPacketPayload> type() {
+        return TYPE;
+    }
+
+    public static void handle(C2SRequestChunksPacket packet, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> XaeroSyncServer.handleChunkRequest(packet, ctx));
     }
 
     // Getters

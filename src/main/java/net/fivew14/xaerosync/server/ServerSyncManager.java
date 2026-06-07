@@ -11,7 +11,6 @@ import net.fivew14.xaerosync.server.storage.ServerSyncStorage;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.network.PacketDistributor;
 
 import javax.annotation.Nullable;
 import java.io.IOException;
@@ -194,7 +193,7 @@ public class ServerSyncManager {
                 player.getName().getString(), packet.isSyncEnabled(),
                 packet.getMaxUploadPerSecond(), packet.getMaxDownloadPerSecond(), packet.getMinUpdateIntervalMinutes());
 
-        XaeroSyncNetworking.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
+        XaeroSyncNetworking.sendToPlayer(player, packet);
     }
 
     private void startRegistryTransfer(ServerPlayer player, PlayerSyncState state) {
@@ -242,7 +241,7 @@ public class ServerSyncManager {
                 batch, isLast, batchIndex, state.getTotalRegistryBatches()
         );
 
-        XaeroSyncNetworking.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
+        XaeroSyncNetworking.sendToPlayer(player, packet);
         state.incrementRegistryBatchesSent();
 
         if (isLast) {
@@ -254,7 +253,7 @@ public class ServerSyncManager {
         S2CRegistryChunkPacket packet = new S2CRegistryChunkPacket(
                 Collections.emptyList(), true, 0, 0
         );
-        XaeroSyncNetworking.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
+        XaeroSyncNetworking.sendToPlayer(player, packet);
     }
 
     private List<Map.Entry<ChunkCoord, Long>> getRegistryEntries() {
@@ -309,7 +308,7 @@ public class ServerSyncManager {
                 chunkData.data()
         );
 
-        XaeroSyncNetworking.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
+        XaeroSyncNetworking.sendToPlayer(player, packet);
     }
 
     // ==================== Chunk Upload ====================
@@ -404,7 +403,7 @@ public class ServerSyncManager {
     private void sendUploadResult(ServerPlayer player, String dimension, int x, int z,
                                   S2CUploadResultPacket.Result result, @Nullable String message) {
         S2CUploadResultPacket packet = new S2CUploadResultPacket(dimension, x, z, result, message);
-        XaeroSyncNetworking.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
+        XaeroSyncNetworking.sendToPlayer(player, packet);
     }
 
     private void broadcastRegistryUpdate(UUID excludePlayer, ChunkCoord coord, long timestamp) {
@@ -426,7 +425,7 @@ public class ServerSyncManager {
         for (ServerPlayer player : players) {
             PlayerSyncState state = playerStates.get(player.getUUID());
             if (state != null && state.isSyncEnabled()) {
-                XaeroSyncNetworking.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
+                XaeroSyncNetworking.sendToPlayer(player, packet);
                 sentCount++;
             }
         }

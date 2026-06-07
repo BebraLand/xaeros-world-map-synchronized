@@ -4,15 +4,19 @@ import net.fivew14.xaerosync.Config;
 import net.fivew14.xaerosync.XaeroSync;
 import net.fivew14.xaerosync.client.sync.ClientSyncManager;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.network.NetworkEvent;
-
-import java.util.function.Supplier;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
  * Server -> Client: Sends actual chunk data to the client.
  * Contains the compressed Xaero map data for a single chunk.
  */
-public class S2CChunkDataPacket {
+public class S2CChunkDataPacket implements CustomPacketPayload {
+    public static final Type<S2CChunkDataPacket> TYPE = new Type<>(XaeroSync.id("chunk_data"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, S2CChunkDataPacket> STREAM_CODEC =
+            CustomPacketPayload.codec(S2CChunkDataPacket::encode, S2CChunkDataPacket::decode);
 
     private static final int MAX_DATA_SIZE = 1048576; // 1MB
 
@@ -56,8 +60,13 @@ public class S2CChunkDataPacket {
         return new S2CChunkDataPacket(dimension, x, z, timestamp, data);
     }
 
-    public static void handle(S2CChunkDataPacket packet, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> {
+    @Override
+    public Type<? extends CustomPacketPayload> type() {
+        return TYPE;
+    }
+
+    public static void handle(S2CChunkDataPacket packet, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
             ClientSyncManager manager = ClientSyncManager.getInstance();
             if (manager != null) {
                 manager.handleChunkData(packet);
@@ -65,7 +74,6 @@ public class S2CChunkDataPacket {
                 XaeroSync.LOGGER.warn("ClientSyncManager not initialized, ignoring chunk data packet");
             }
         });
-        ctx.get().setPacketHandled(true);
     }
 
     // Getters

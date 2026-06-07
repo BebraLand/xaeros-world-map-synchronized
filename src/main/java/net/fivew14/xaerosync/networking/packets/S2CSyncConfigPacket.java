@@ -3,17 +3,22 @@ package net.fivew14.xaerosync.networking.packets;
 import net.fivew14.xaerosync.XaeroSync;
 import net.fivew14.xaerosync.client.sync.ClientSyncManager;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.network.NetworkEvent;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Supplier;
 
 /**
  * Server -> Client: Sends sync configuration to the client on join.
  * Includes rate limits and allowed dimensions so the client knows the server's constraints.
  */
-public class S2CSyncConfigPacket {
+public class S2CSyncConfigPacket implements CustomPacketPayload {
+    public static final Type<S2CSyncConfigPacket> TYPE = new Type<>(XaeroSync.id("sync_config"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, S2CSyncConfigPacket> STREAM_CODEC =
+            CustomPacketPayload.codec(S2CSyncConfigPacket::encode, S2CSyncConfigPacket::decode);
 
     private final boolean syncEnabled;
     private final int maxUploadPerSecond;
@@ -72,8 +77,13 @@ public class S2CSyncConfigPacket {
                 minUpdateIntervalMinutes, allowedDimensions, blacklistedDimensions);
     }
 
-    public static void handle(S2CSyncConfigPacket packet, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> {
+    @Override
+    public Type<? extends CustomPacketPayload> type() {
+        return TYPE;
+    }
+
+    public static void handle(S2CSyncConfigPacket packet, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
             ClientSyncManager manager = ClientSyncManager.getInstance();
             if (manager != null) {
                 manager.handleSyncConfig(packet);
@@ -81,7 +91,6 @@ public class S2CSyncConfigPacket {
                 XaeroSync.LOGGER.warn("ClientSyncManager not initialized, ignoring sync config packet");
             }
         });
-        ctx.get().setPacketHandled(true);
     }
 
     // Getters

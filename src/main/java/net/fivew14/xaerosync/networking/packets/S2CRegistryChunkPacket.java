@@ -3,17 +3,22 @@ package net.fivew14.xaerosync.networking.packets;
 import net.fivew14.xaerosync.XaeroSync;
 import net.fivew14.xaerosync.client.sync.ClientSyncManager;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.network.NetworkEvent;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Supplier;
 
 /**
  * Server -> Client: Sends a batch of available chunks with their timestamps.
  * Used during initial sync when a player joins, sent in paginated batches.
  */
-public class S2CRegistryChunkPacket {
+public class S2CRegistryChunkPacket implements CustomPacketPayload {
+    public static final Type<S2CRegistryChunkPacket> TYPE = new Type<>(XaeroSync.id("registry_chunk"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, S2CRegistryChunkPacket> STREAM_CODEC =
+            CustomPacketPayload.codec(S2CRegistryChunkPacket::encode, S2CRegistryChunkPacket::decode);
 
     /**
      * Entry for a single chunk in the registry batch.
@@ -71,8 +76,13 @@ public class S2CRegistryChunkPacket {
         return new S2CRegistryChunkPacket(entries, isLastBatch, batchIndex, totalBatches);
     }
 
-    public static void handle(S2CRegistryChunkPacket packet, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> {
+    @Override
+    public Type<? extends CustomPacketPayload> type() {
+        return TYPE;
+    }
+
+    public static void handle(S2CRegistryChunkPacket packet, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
             ClientSyncManager manager = ClientSyncManager.getInstance();
             if (manager != null) {
                 manager.handleRegistryChunk(packet);
@@ -80,7 +90,6 @@ public class S2CRegistryChunkPacket {
                 XaeroSync.LOGGER.warn("ClientSyncManager not initialized, ignoring registry chunk packet");
             }
         });
-        ctx.get().setPacketHandled(true);
     }
 
     // Getters

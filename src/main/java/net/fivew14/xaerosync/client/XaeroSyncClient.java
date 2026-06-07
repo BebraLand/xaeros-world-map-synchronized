@@ -3,11 +3,11 @@ package net.fivew14.xaerosync.client;
 import net.fivew14.xaerosync.XaeroSync;
 import net.fivew14.xaerosync.client.commands.XaeroSyncClientCommands;
 import net.fivew14.xaerosync.client.sync.ClientSyncManager;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
-import net.minecraftforge.client.event.RegisterClientCommandsEvent;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 /**
  * Client-side initialization and event handling for XaeroSync.
@@ -24,7 +24,7 @@ public class XaeroSyncClient {
         ClientSyncManager.init();
 
         // Register event handlers
-        MinecraftForge.EVENT_BUS.register(new ClientEventHandler());
+        NeoForge.EVENT_BUS.register(new ClientEventHandler());
 
         XaeroSync.LOGGER.info("XaeroSync client module initialized");
     }
@@ -47,10 +47,8 @@ public class XaeroSyncClient {
         }
 
         @SubscribeEvent
-        public void onClientTick(TickEvent.ClientTickEvent event) {
-            if (event.phase == TickEvent.Phase.END) {
-                ClientSyncManager.getInstance().onTick();
-            }
+        public void onClientTick(ClientTickEvent.Post event) {
+            ClientSyncManager.getInstance().onTick();
         }
 
         @SubscribeEvent

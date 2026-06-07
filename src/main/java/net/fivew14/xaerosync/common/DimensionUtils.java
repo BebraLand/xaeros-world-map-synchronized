@@ -35,7 +35,7 @@ public final class DimensionUtils {
             if (name.contains(":") || name.contains("/") || name.contains("\\")) {
                 return null;
             }
-            return new ResourceLocation("minecraft", name);
+            return ResourceLocation.fromNamespaceAndPath("minecraft", name);
         }
         String namespace = name.substring(0, dollarIndex);
         String path = name.substring(dollarIndex + 1);
@@ -44,7 +44,7 @@ public final class DimensionUtils {
             return null;
         }
 
-        return new ResourceLocation(namespace, path);
+        return ResourceLocation.fromNamespaceAndPath(namespace, path);
     }
 
     /**

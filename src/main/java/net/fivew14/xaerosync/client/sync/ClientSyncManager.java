@@ -9,7 +9,6 @@ import net.fivew14.xaerosync.networking.packets.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.network.PacketDistributor;
 import xaero.map.MapProcessor;
 import xaero.map.WorldMapSession;
 import xaero.map.region.MapRegion;
@@ -572,7 +571,7 @@ public class ClientSyncManager {
                 timestamp,
                 data
         );
-        XaeroSyncNetworking.CHANNEL.send(PacketDistributor.SERVER.noArg(), packet);
+        XaeroSyncNetworking.sendToServer(packet);
 
         XaeroSync.LOGGER.debug("Uploading chunk {} ({} bytes)", coord, data.length);
     }
@@ -587,7 +586,7 @@ public class ClientSyncManager {
                         coord.z()
                 )
         ));
-        XaeroSyncNetworking.CHANNEL.send(PacketDistributor.SERVER.noArg(), packet);
+        XaeroSyncNetworking.sendToServer(packet);
 
         XaeroSync.LOGGER.debug("Requesting chunk {}", coord);
     }

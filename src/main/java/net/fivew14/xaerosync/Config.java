@@ -1,27 +1,26 @@
 package net.fivew14.xaerosync;
 
-import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.config.ModConfigEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.event.config.ModConfigEvent;
+import net.neoforged.neoforge.common.ModConfigSpec;
 
 import java.util.List;
 
-@Mod.EventBusSubscriber(modid = XaeroSync.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
+@net.neoforged.fml.common.EventBusSubscriber(modid = XaeroSync.MODID)
 public class Config {
 
     // ==================== SERVER CONFIG ====================
-    private static final ForgeConfigSpec.Builder SERVER_BUILDER = new ForgeConfigSpec.Builder();
+    private static final ModConfigSpec.Builder SERVER_BUILDER = new ModConfigSpec.Builder();
 
-    public static final ForgeConfigSpec.BooleanValue SERVER_SYNC_ENABLED;
-    public static final ForgeConfigSpec.IntValue SERVER_MAX_UPLOAD_PER_SECOND;
-    public static final ForgeConfigSpec.IntValue SERVER_MAX_DOWNLOAD_PER_SECOND;
-    public static final ForgeConfigSpec.IntValue SERVER_REGISTRY_BATCH_SIZE;
-    public static final ForgeConfigSpec.IntValue SERVER_REGISTRY_PACKETS_PER_SECOND;
-    public static final ForgeConfigSpec.IntValue SERVER_MAX_CHUNK_DATA_SIZE;
-    public static final ForgeConfigSpec.IntValue SERVER_MIN_UPDATE_INTERVAL_MINUTES;
-    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> DIMENSION_WHITELIST;
-    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> DIMENSION_BLACKLIST;
+    public static final ModConfigSpec.BooleanValue SERVER_SYNC_ENABLED;
+    public static final ModConfigSpec.IntValue SERVER_MAX_UPLOAD_PER_SECOND;
+    public static final ModConfigSpec.IntValue SERVER_MAX_DOWNLOAD_PER_SECOND;
+    public static final ModConfigSpec.IntValue SERVER_REGISTRY_BATCH_SIZE;
+    public static final ModConfigSpec.IntValue SERVER_REGISTRY_PACKETS_PER_SECOND;
+    public static final ModConfigSpec.IntValue SERVER_MAX_CHUNK_DATA_SIZE;
+    public static final ModConfigSpec.IntValue SERVER_MIN_UPDATE_INTERVAL_MINUTES;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> DIMENSION_WHITELIST;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> DIMENSION_BLACKLIST;
 
     static {
         SERVER_BUILDER.comment("Server-side sync configuration").push("server");
@@ -65,15 +64,15 @@ public class Config {
         SERVER_BUILDER.pop();
     }
 
-    public static final ForgeConfigSpec SERVER_SPEC = SERVER_BUILDER.build();
+    public static final ModConfigSpec SERVER_SPEC = SERVER_BUILDER.build();
 
     // ==================== CLIENT CONFIG ====================
-    private static final ForgeConfigSpec.Builder CLIENT_BUILDER = new ForgeConfigSpec.Builder();
+    private static final ModConfigSpec.Builder CLIENT_BUILDER = new ModConfigSpec.Builder();
 
-    public static final ForgeConfigSpec.BooleanValue CLIENT_AUTO_UPLOAD;
-    public static final ForgeConfigSpec.BooleanValue CLIENT_AUTO_DOWNLOAD;
-    public static final ForgeConfigSpec.IntValue CLIENT_MAX_UPLOAD_PER_SECOND;
-    public static final ForgeConfigSpec.IntValue CLIENT_MAX_DOWNLOAD_PER_SECOND;
+    public static final ModConfigSpec.BooleanValue CLIENT_AUTO_UPLOAD;
+    public static final ModConfigSpec.BooleanValue CLIENT_AUTO_DOWNLOAD;
+    public static final ModConfigSpec.IntValue CLIENT_MAX_UPLOAD_PER_SECOND;
+    public static final ModConfigSpec.IntValue CLIENT_MAX_DOWNLOAD_PER_SECOND;
 
     static {
         CLIENT_BUILDER.comment("Client-side sync configuration").push("client");
@@ -97,7 +96,7 @@ public class Config {
         CLIENT_BUILDER.pop();
     }
 
-    public static final ForgeConfigSpec CLIENT_SPEC = CLIENT_BUILDER.build();
+    public static final ModConfigSpec CLIENT_SPEC = CLIENT_BUILDER.build();
 
     // ==================== HELPER METHODS ====================
 

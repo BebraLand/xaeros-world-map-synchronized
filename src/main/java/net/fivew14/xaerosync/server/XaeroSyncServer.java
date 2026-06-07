@@ -5,14 +5,14 @@ import net.fivew14.xaerosync.networking.packets.C2SRequestChunksPacket;
 import net.fivew14.xaerosync.networking.packets.C2SUploadChunkPacket;
 import net.fivew14.xaerosync.server.commands.XaeroSyncCommands;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.server.ServerStartedEvent;
-import net.minecraftforge.event.server.ServerStoppingEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
  * Server-side initialization and event handling for XaeroSync.
@@ -26,7 +26,7 @@ public class XaeroSyncServer {
         initialized = true;
 
         // Register event handlers (network packets are registered in common setup)
-        MinecraftForge.EVENT_BUS.register(new ServerEventHandler());
+        NeoForge.EVENT_BUS.register(new ServerEventHandler());
 
         XaeroSync.LOGGER.info("XaeroSync server module initialized");
     }
@@ -69,12 +69,10 @@ public class XaeroSyncServer {
         }
 
         @SubscribeEvent
-        public void onServerTick(TickEvent.ServerTickEvent event) {
-            if (event.phase == TickEvent.Phase.END) {
-                ServerSyncManager manager = ServerSyncManager.getInstance();
-                if (manager != null) {
-                    manager.onTick();
-                }
+        public void onServerTick(ServerTickEvent.Post event) {
+            ServerSyncManager manager = ServerSyncManager.getInstance();
+            if (manager != null) {
+                manager.onTick();
             }
         }
 
@@ -89,9 +87,10 @@ public class XaeroSyncServer {
      * Handle chunk request packet from client.
      * Called from the packet handler.
      */
-    public static void handleChunkRequest(C2SRequestChunksPacket packet, NetworkEvent.Context ctx) {
-        ServerPlayer player = ctx.getSender();
-        if (player == null) return;
+    public static void handleChunkRequest(C2SRequestChunksPacket packet, IPayloadContext ctx) {
+        if (!(ctx.player() instanceof ServerPlayer player)) {
+            return;
+        }
 
         ServerSyncManager manager = ServerSyncManager.getInstance();
         if (manager != null) {
@@ -103,9 +102,10 @@ public class XaeroSyncServer {
      * Handle chunk upload packet from client.
      * Called from the packet handler.
      */
-    public static void handleChunkUpload(C2SUploadChunkPacket packet, NetworkEvent.Context ctx) {
-        ServerPlayer player = ctx.getSender();
-        if (player == null) return;
+    public static void handleChunkUpload(C2SUploadChunkPacket packet, IPayloadContext ctx) {
+        if (!(ctx.player() instanceof ServerPlayer player)) {
+            return;
+        }
 
         ServerSyncManager manager = ServerSyncManager.getInstance();
         if (manager != null) {

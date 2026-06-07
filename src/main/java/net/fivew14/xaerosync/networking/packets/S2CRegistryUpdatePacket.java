@@ -3,15 +3,19 @@ package net.fivew14.xaerosync.networking.packets;
 import net.fivew14.xaerosync.XaeroSync;
 import net.fivew14.xaerosync.client.sync.ClientSyncManager;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.network.NetworkEvent;
-
-import java.util.function.Supplier;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
  * Server -> Client: Broadcasts a single chunk registry update to all players.
  * Sent when a player uploads a new/updated chunk so other players can download it.
  */
-public class S2CRegistryUpdatePacket {
+public class S2CRegistryUpdatePacket implements CustomPacketPayload {
+    public static final Type<S2CRegistryUpdatePacket> TYPE = new Type<>(XaeroSync.id("registry_update"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, S2CRegistryUpdatePacket> STREAM_CODEC =
+            CustomPacketPayload.codec(S2CRegistryUpdatePacket::encode, S2CRegistryUpdatePacket::decode);
 
     private final String dimension;
     private final int x;
@@ -41,8 +45,13 @@ public class S2CRegistryUpdatePacket {
         );
     }
 
-    public static void handle(S2CRegistryUpdatePacket packet, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> {
+    @Override
+    public Type<? extends CustomPacketPayload> type() {
+        return TYPE;
+    }
+
+    public static void handle(S2CRegistryUpdatePacket packet, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
             ClientSyncManager manager = ClientSyncManager.getInstance();
             if (manager != null) {
                 manager.handleRegistryUpdate(packet);
@@ -50,7 +59,6 @@ public class S2CRegistryUpdatePacket {
                 XaeroSync.LOGGER.warn("ClientSyncManager not initialized, ignoring registry update packet");
             }
         });
-        ctx.get().setPacketHandled(true);
     }
 
     // Getters
